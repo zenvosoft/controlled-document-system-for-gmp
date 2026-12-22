@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Printed copies</h1>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Search}}" placeholder="Document, holder or place" aria-label="Search"><select name="state" aria-label="State"><option value="">All states</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Filter</button></form>
+<div class="table-wrap"><table><thead><tr><th>Copy</th><th>Title</th><th>Holder</th><th>Issued</th><th>State</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/versions/{{.Version.ID}}">{{.Ref}}</a></td><td>{{.Version.Title}}</td><td>{{.Copy.Holder}}<br><span class="hint">{{.Copy.Place}}</span></td><td class="date">{{date .Copy.CreatedAt}}<br><span class="hint">{{.Copy.IssuedBy}}</span></td><td>{{template "copystate" .}}{{if .Copy.ClosedBy}}<br><span class="hint">{{date .Copy.ClosedAt}}, {{.Copy.ClosedBy}}{{if .Copy.Note}}: {{.Copy.Note}}{{end}}</span>{{end}}</td>
+<td>{{if eq .Copy.State "out"}}<form method="post" action="/copies/{{.Copy.ID}}/close" class="inline">{{csrf $}}<select name="state" aria-label="What happened"><option value="destroyed">Destroyed</option><option value="returned">Returned</option><option value="lost">Lost</option></select><input name="note" maxlength="300" placeholder="Note" aria-label="Note"><button type="submit" class="ghost">Close</button>{{if not .Recall}}<a href="/copies/{{.Copy.ID}}/print">Print</a>{{end}}</form>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No copies found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

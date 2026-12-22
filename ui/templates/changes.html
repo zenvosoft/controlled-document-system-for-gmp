@@ -1,0 +1,8 @@
+{{define "content"}}
+{{$v := .D.Version}}{{$p := .D.Previous}}
+<div class="page-head"><h1>{{.D.Doc.Number}}: version {{$p.Number}} to {{$v.Number}}</h1><div class="actions"><a class="button ghost" href="/versions/{{$v.ID}}">Back to version {{$v.Number}}</a></div></div>
+{{if $v.Changes}}<section class="card"><b>What changed:</b> <span class="lines">{{$v.Changes}}</span></section>{{end}}
+{{if ne $p.Title $v.Title}}<div class="diff"><div class="del">{{$p.Title}}</div><div class="add">{{$v.Title}}</div></div>{{end}}
+{{if ne $p.FileSum $v.FileSum}}<p class="warnline">The attached file is different. Files are not compared here.</p>{{end}}
+{{if .D.TooLong}}<p class="warnline">The texts are too long to compare.</p>{{else}}<div class="diff">{{range .D.Lines}}<div class="{{.Kind}}">{{if eq .Kind "skip"}}unchanged lines{{else}}{{.Text}}{{end}}</div>{{end}}</div>{{end}}
+{{end}}

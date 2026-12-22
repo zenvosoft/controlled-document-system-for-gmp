@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Submit {{.D.Doc.Number}} version {{.D.Version.Number}}</h1>
+<form method="post" class="card narrow left">{{csrf .}}{{formerror .D.F}}
+{{range .D.Reviewers}}{{choose $.D.F . "Checks the content" $.D.ForReview "required"}}{{end}}
+{{range .D.Approvers}}{{choose $.D.F . "Approves for quality" $.D.ForQA "required"}}{{end}}
+<p class="hint">People who wrote or edited this version cannot check or approve it. Each signature needs another person.</p>
+{{input .D.F "note" "Note for them" "text" "maxlength=300"}}
+{{if .D.Password}}{{input .D.F "password" "Your password, as your signature as author" "password" "required" "autocomplete=current-password"}}{{end}}
+<button type="submit">Sign and submit</button></form>
+{{end}}

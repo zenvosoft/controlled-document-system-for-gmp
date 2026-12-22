@@ -1,0 +1,4 @@
+{{define "content"}}
+<h1>{{.Title}}</h1>
+<form method="post" class="card narrow left">{{csrf .}}{{formerror .D}}{{input .D "name" "Name" "text" "required" "maxlength=60"}}<button type="submit">Save</button></form>
+{{end}}

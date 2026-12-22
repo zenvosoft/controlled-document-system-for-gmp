@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Reader groups</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/groups/new">Add group</a></div>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th class="num">People</th><th class="num">Documents</th></tr></thead>
+<tbody>{{range .D}}<tr><td><a href="/groups/{{.Group.ID}}">{{.Group.Name}}</a></td><td class="num">{{len .Members}}</td><td class="num">{{len .Documents}}</td></tr>
+{{else}}<tr><td colspan="3" class="empty">No groups yet. A group is, for example, everybody who works at the filling line.</td></tr>{{end}}</tbody></table></div>
+{{end}}

@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">{{csrf .}}{{formerror .D}}
+{{input .D "site" "Site, printed on documents" "text" "maxlength=100"}}
+{{textarea .D "statement" "Statement that readers confirm" "required" "maxlength=500"}}
+<p class="hint">Each confirmation keeps the statement of its moment.</p>
+{{input .D "footer" "Foot line of prints that are not controlled copies" "text" "required" "maxlength=200"}}
+{{input .D "warn_days" "Show a periodic review this many days before it is due" "number" "required" "min=0" "max=365"}}
+{{checkbox .D "password" "Ask for the password again as signature"}}
+<button type="submit">Save</button></form>
+{{end}}

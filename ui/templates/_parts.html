@@ -1,0 +1,24 @@
+{{define "state"}}{{if eq . "in-force"}}{{badge "good" "In force"}}{{else if eq . "waiting"}}{{badge "info" "Approved, not yet in force"}}{{else if eq . "draft"}}{{badge "warn" "Draft"}}{{else if eq . "review"}}{{badge "warn" "Waiting for signatures"}}{{else if eq . "withdrawn"}}{{badge "bad" "Withdrawn"}}{{else if eq . "superseded"}}{{badge "muted" "Superseded"}}{{else}}{{badge "muted" "Given up"}}{{end}}{{end}}
+
+{{define "history"}}
+<details class="card"><summary>History ({{len .}})</summary>
+<table class="plain"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td class="date">{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></details>
+{{end}}
+
+{{define "body"}}{{range .}}{{if eq .Kind "h"}}<h3>{{.Text}}</h3>
+{{else if eq .Kind "warn"}}<p class="warnline">{{.Text}}</p>
+{{else if eq .Kind "ul"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
+{{else if eq .Kind "ol"}}<ol start="{{.Start}}">{{range .Items}}<li>{{.}}</li>{{end}}</ol>
+{{else}}<p>{{.Text}}</p>
+{{end}}{{end}}{{end}}
+
+{{define "readers"}}<div class="table-wrap"><table><thead><tr><th>Reader</th><th>Groups</th><th>Read by</th><th>Confirmed</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{.Name}} <span class="hint">{{.Username}}</span></td><td>{{join .Groups ", "}}</td><td class="date">{{.Due.Text}}</td><td>{{if .Done}}{{datetime .Confirmed.CreatedAt}}{{if ne .Confirmed.VersionID .Version.ID}} <span class="hint">on an earlier version, still valid</span>{{end}}{{else if .Late}}{{badge "bad" "Overdue"}}{{else}}{{badge "warn" "Open"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">Nobody has to confirm this version.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "copystate"}}{{if .Recall}}{{badge "bad" "Collect"}}{{else if eq .Copy.State "out"}}{{badge "good" "Handed out"}}{{else if eq .Copy.State "lost"}}{{badge "bad" "Lost"}}{{else if eq .Copy.State "returned"}}{{badge "muted" "Returned"}}{{else}}{{badge "muted" "Destroyed"}}{{end}}{{end}}
+
+{{define "signatures"}}<div class="table-wrap"><table class="signs"><thead><tr><th>Meaning</th><th>Person</th><th>Signed</th></tr></thead><tbody>
+{{range (index .Rounds 0).Signatures}}<tr><td>{{.Meaning}}</td><td>{{$.Name .Username}}</td><td>{{if eq .State "signed"}}{{datetime .At}}{{if .Note}}<br><span class="hint">{{.Note}}</span>{{end}}{{else}}–{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}

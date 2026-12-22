@@ -1,0 +1,6 @@
+{{define "content"}}
+<h1>Check of signed content</h1>
+<p>Compares the text of every submitted version with the checksum that was signed, and every attached file with its own checksum.</p>
+<section class="card"><p>{{if .D.Bad}}{{badge "bad" "Damage found"}}{{else}}{{badge "good" "Everything matches"}}{{end}} {{.D.Checked}} versions checked on {{datetime .D.At}}.</p></section>
+{{if .D.Bad}}<div class="table-wrap"><table><tbody>{{range .D.Bad}}<tr><td><a href="/versions/{{.Version.ID}}">{{.Doc.Number}} version {{.Version.Number}}</a></td><td>{{.Problem}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Edit {{.D.Doc.Number}}</h1>
+<form method="post" class="card narrow left">{{csrf .}}{{formerror .D.F}}
+{{input .D.F "department" "Department" "text" "maxlength=60"}}
+{{choose .D.F "owner" "Owner" .D.Authors "required"}}
+{{input .D.F "review_months" "Months between periodic reviews (0 = none)" "number" "required" "min=0" "max=120"}}
+<button type="submit">Save</button></form>
+{{end}}

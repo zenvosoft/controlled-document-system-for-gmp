@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>New document</h1>
+{{if .D.Types}}<form method="post" class="card narrow left">{{csrf .}}{{formerror .D.F}}
+{{choose .D.F "type_id" "Document type" .D.Types "required"}}
+{{input .D.F "title" "Title" "text" "required" "maxlength=150"}}
+{{input .D.F "department" "Department" "text" "maxlength=60" "list=departments"}}<datalist id="departments">{{range .D.Departments}}<option value="{{.}}"></option>{{end}}</datalist>
+{{textarea .D.F "reason" "Why is it needed?" "required" "maxlength=500"}}
+<p class="hint">The next free number is assigned when you save. A number is never used twice, also if the draft is given up.</p>
+<button type="submit">Create</button></form>
+{{else}}<section class="card"><p>No document type is active. {{if can $ "supervisor"}}<a href="/types/new">Add one</a> first.{{else}}Ask quality to add one.{{end}}</p></section>{{end}}
+{{end}}

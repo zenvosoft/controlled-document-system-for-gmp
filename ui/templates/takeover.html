@@ -1,0 +1,18 @@
+{{define "content"}}
+<h1>Take over an approved document</h1>
+<p>For documents that were approved on paper or in another system. New versions are then approved here.</p>
+<form method="post" class="card body-edit" enctype="multipart/form-data">{{csrf .}}{{formerror .D.F}}<div class="form-grid">
+{{choose .D.F "type_id" "Document type" .D.Types "required"}}
+{{input .D.F "number" "Number" "text" "required" "maxlength=30" "placeholder=SOP-014"}}
+{{input .D.F "version" "Version" "number" "required" "min=1" "max=9999"}}
+{{input .D.F "title" "Title" "text" "required" "maxlength=150"}}
+{{input .D.F "effective" "In force from" "date" "required"}}
+{{input .D.F "reviewed" "Last periodic review" "date"}}
+{{input .D.F "department" "Department" "text" "maxlength=60"}}
+{{choose .D.F "owner" "Owner" .D.Authors "required"}}</div>
+{{input .D.F "takeover" "Where are the approval signatures?" "text" "required" "maxlength=200" "placeholder=Signed original, archive box 12"}}
+<label>File (PDF, picture, text or office file, up to 10 MB)<input type="file" name="file"></label>{{with index .D.F.Errors "file"}}<p class="field-error">{{.}}</p>{{end}}
+{{textarea .D.F "body" "Text, if there is no file"}}
+{{checkbox .D.F "reading" "Readers have to confirm this version here"}}
+<button type="submit">Take over</button></form>
+{{end}}

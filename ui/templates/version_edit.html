@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$v := .D.V.Version}}
+<h1>{{.D.V.Doc.Number}} version {{$v.Number}}</h1>
+<form method="post" class="card body-edit" enctype="multipart/form-data">{{csrf .}}<input type="hidden" name="seen" value="{{.D.Seen}}">{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "title" "Title" "text" "required" "maxlength=150"}}{{input .D.F "reason" "Reason" "text" "required" "maxlength=500"}}</div>
+{{if gt $v.Number 1}}{{textarea .D.F "changes" "What changed? Readers see this first." "required" "maxlength=1000"}}{{end}}
+{{textarea .D.F "body" "Text" "maxlength=200000"}}
+<p class="hint">Write <code># Heading</code>, <code>- list</code>, <code>1. step</code> or <code>! warning</code> at the start of a line. An empty line starts a new paragraph.</p>
+<label>{{if $v.FileName}}Replace {{$v.FileName}}{{else}}Or attach a file{{end}} (PDF, picture, text or office file, up to 10 MB)<input type="file" name="file"></label>{{with index .D.F.Errors "file"}}<p class="field-error">{{.}}</p>{{end}}
+{{if $v.FileName}}{{checkbox .D.F "drop_file" "Remove the attached file"}}{{end}}
+{{checkbox .D.F "reading" "Readers have to confirm this version"}}
+<p class="hint">Leave this out only if the change has no meaning for the work, such as a corrected spelling. Earlier confirmations then stay valid.</p>
+<button type="submit">Save draft</button> <a class="button ghost" href="/versions/{{$v.ID}}">Back</a></form>
+{{end}}

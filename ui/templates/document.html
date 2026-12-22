@@ -1,0 +1,34 @@
+{{define "content"}}
+{{$d := .D.Doc}}{{$b := .D.Best}}
+<div class="page-head"><h1>{{$d.Number}} {{$b.Title}} {{template "state" .D.State}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button ghost" href="/documents/{{$d.ID}}/edit">Edit</a>{{end}}<a class="button" href="/versions/{{$b.ID}}">Open version {{$b.Number}}</a></div></div>
+{{if $d.Withdrawn}}<p class="warnline">{{if eq .D.State "withdrawn"}}Withdrawn{{else}}Will be withdrawn{{end}} from {{$d.Withdrawn.Text}}: {{$d.WithdrawReason}}</p>{{end}}
+<section class="card"><dl class="facts">
+<dt>Type</dt><dd>{{.D.Type.Label}}</dd><dt>Department</dt><dd>{{if $d.Department}}{{$d.Department}}{{else}}–{{end}}</dd><dt>Owner</dt><dd>{{$d.Owner}}</dd>
+{{if .D.Waiting.ID}}<dt>Coming version</dt><dd><a href="/versions/{{.D.Waiting.ID}}">Version {{.D.Waiting.Number}}</a> from {{.D.Waiting.Effective.Text}}</dd>{{end}}
+{{if .D.ReviewDue}}<dt>Periodic review</dt><dd>by {{.D.ReviewDue.Text}}{{if .D.ReviewLate}} {{badge "bad" "Overdue"}}{{end}}, every {{$d.ReviewMonths}} months</dd>{{end}}
+</dl></section>
+<h2>Versions</h2>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Title</th><th>State</th><th>In force from</th><th>Author</th><th>What changed</th></tr></thead>
+<tbody>{{range .D.Versions}}<tr><td><a href="/versions/{{.Version.ID}}">{{.Version.Number}}</a></td><td>{{.Version.Title}}</td><td>{{template "state" .State}}</td><td class="date">{{.Version.Effective.Text}}</td><td>{{.Version.Author}}</td><td>{{if .Version.Changes}}{{.Version.Changes}}{{else}}{{.Version.Reason}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{if and (can $ "operator") (not $d.Withdrawn)}}
+<div class="grid two">
+{{if not .D.Open.ID}}<form method="post" action="/documents/{{$d.ID}}/revise" class="card"><h2>Start a new version</h2>{{csrf .}}{{textarea .D.F "reason" "Why does it change?" "required" "maxlength=500"}}<button type="submit">Start version</button></form>
+{{else}}<section class="card"><h2>Version {{.D.Open.Number}} is in work</h2><p>{{template "state" .D.Open.State}} by {{.D.Open.Author}}</p><a class="button" href="/versions/{{.D.Open.ID}}">Open</a></section>{{end}}
+{{if and .D.ReviewDue (not .D.Open.ID)}}<form method="post" action="/documents/{{$d.ID}}/reviewed" class="card"><h2>Reviewed, no change needed</h2>{{csrf .}}{{textarea .D.F "note" "What was checked?" "required" "maxlength=500"}}{{input .D.F "password" "Your password, if it is asked for signatures" "password" "autocomplete=current-password"}}<button type="submit">Record the review</button></form>{{end}}
+</div>{{end}}
+{{if can $ "operator"}}
+<div class="page-head"><h2>Readers</h2><div class="actions"><a class="button ghost" href="/documents/{{$d.ID}}/readers.csv">Export CSV</a></div></div>
+<section class="card">{{range .D.Groups}}<form method="post" action="/distributions/{{.Distribution.ID}}/end" class="inline">{{csrf $}}<span><a href="/groups/{{.Group.ID}}">{{.Group.Name}}</a>, {{.Members}} people, since {{.Distribution.Since.Text}}</span>{{if can $ "supervisor"}}<button type="submit" class="ghost">Remove</button>{{end}}</form>{{else}}<p class="empty">No group receives this document.</p>{{end}}
+{{if and (can $ "supervisor") .D.AllGroups}}<form method="post" action="/documents/{{$d.ID}}/groups" class="inline">{{csrf .}}{{choose .D.F "group_id" "Reader group" .D.AllGroups "required"}}<button type="submit">Add</button></form>{{end}}</section>
+{{if .D.Current.ID}}<h3>Version {{.D.Current.Number}}, in force: {{.D.Read}} of {{len .D.Readers}} confirmed</h3>{{template "readers" .D.Readers}}{{end}}
+{{if .D.Waiting.ID}}<h3>Version {{.D.Waiting.Number}}, from {{.D.Waiting.Effective.Text}}: {{.D.ReadNext}} of {{len .D.Coming}} confirmed</h3>{{template "readers" .D.Coming}}{{end}}{{end}}
+<div class="grid two">
+<section class="card"><h2>Refers to</h2>{{range .D.Refers}}<form method="post" action="/references/{{.Reference.ID}}/delete" class="inline">{{csrf $}}<span><a href="/documents/{{.Doc.ID}}">{{.Doc.Number}}</a> {{.Title}} {{template "state" .State}}</span>{{if can $ "operator"}}<button type="submit" class="ghost">Remove</button>{{end}}</form>{{else}}<p class="empty">No references.</p>{{end}}
+{{if can $ "operator"}}<form method="post" action="/documents/{{$d.ID}}/references" class="inline">{{csrf .}}{{input .D.F "number" "Number of the other document" "text" "required" "maxlength=30"}}<button type="submit">Add</button></form>{{end}}</section>
+<section class="card"><h2>Mentioned in</h2>{{if .D.UsedBy}}<ul>{{range .D.UsedBy}}<li><a href="/documents/{{.Doc.ID}}">{{.Doc.Number}}</a> {{.Title}} {{template "state" .State}}</li>{{end}}</ul>{{else}}<p class="empty">No other document mentions this one.</p>{{end}}</section></div>
+{{if can $ "operator"}}
+{{if .D.Copies}}<details class="card"><summary>Printed copies ({{len .D.Copies}})</summary><table class="plain"><tbody>{{range .D.Copies}}<tr><td>Copy {{.Copy.Number}}</td><td>Version {{.Version.Number}}</td><td>{{.Copy.Holder}}, {{.Copy.Place}}</td><td>{{template "copystate" .}}</td></tr>{{end}}</tbody></table></details>{{end}}
+{{if .D.Reviews}}<details class="card"><summary>Periodic reviews ({{len .D.Reviews}})</summary><table class="plain"><tbody>{{range .D.Reviews}}<tr><td class="date">{{date .CreatedAt}}</td><td>{{.By}}</td><td>{{.Note}}</td><td class="date">next by {{.Next.Text}}</td></tr>{{end}}</tbody></table></details>{{end}}
+{{if and (can $ "supervisor") .D.Current.ID (not $d.Withdrawn) (not .D.Open.ID)}}<details class="card"><summary>Withdraw this document</summary><form method="post" action="/documents/{{$d.ID}}/withdraw">{{csrf .}}<div class="form-grid">{{input .D.F "from" "First day without the document" "date" "required"}}{{input .D.F "reason" "Reason, and what replaces it" "text" "required" "maxlength=500"}}</div>{{checkbox .D.F "anyway" "Documents that mention it were considered"}}<button type="submit" class="danger" data-confirm="Withdraw {{$d.Number}}? This cannot be undone.">Withdraw</button></form></details>{{end}}
+{{template "history" .D.History}}{{end}}
+{{end}}

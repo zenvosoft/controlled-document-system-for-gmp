@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$v := .D.Version}}{{$d := .D.Doc}}{{$k := .D.Copy}}
+<p class="no-print"><button type="button" data-print>Print</button> <a class="button ghost" href="/versions/{{$v.ID}}">Back</a></p>
+<article class="page">
+{{if ne .D.State "in-force"}}<p class="stamp">{{if eq .D.State "waiting"}}Not in force before {{$v.Effective.Text}}{{else if eq .D.State "superseded"}}Superseded, do not use{{else if eq .D.State "withdrawn"}}Withdrawn, do not use{{else}}Draft, do not use{{end}}</p>{{else if $k.ID}}<p class="stamp ok">Controlled copy {{$k.Number}}</p>{{end}}
+<header><h2>{{$v.Title}}</h2><b>{{$d.Number}}</b><span>{{if .D.Site}}{{.D.Site}}, {{end}}{{.D.Type.Name}}{{if $d.Department}}, {{$d.Department}}{{end}}</span><span>Version {{$v.Number}}{{if $v.Effective}}, from {{$v.Effective.Text}}{{end}}</span></header>
+{{if $v.FileName}}<p class="card">{{if .D.Blocks}}This document has an attachment{{else}}This page is the cover sheet of{{end}} <b>{{$v.FileName}}</b>. Print the file, attach it here and check that it opened without a warning.<br><span class="sum">SHA-256 {{$v.FileSum}}</span></p>{{end}}
+{{template "body" .D.Blocks}}
+{{if .D.Rounds}}{{template "signatures" .D}}{{else if $v.Takeover}}<p>Approval: {{$v.Takeover}}</p>{{end}}
+<footer>{{if $k.ID}}Controlled copy {{$k.Number}} for {{$k.Holder}}, {{$k.Place}}. Issued {{datetime $k.CreatedAt}} by {{.D.Name $k.IssuedBy}}. Return it when a new version comes. Do not copy.{{else}}{{.D.Footer}} Printed by {{.User.Name}}.{{end}}</footer>
+</article>
+{{end}}

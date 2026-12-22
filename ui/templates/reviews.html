@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Periodic reviews</h1>
+<p>A review is due the set number of months after the first day of the version or after the last review, whichever is later.</p>
+<div class="table-wrap"><table><thead><tr><th>Document</th><th>Owner</th><th>Version</th><th>Last review</th><th>Review by</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/documents/{{.Doc.ID}}">{{.Doc.Number}}</a> {{.Version.Title}}</td><td>{{.Doc.Owner}}</td><td>{{.Version.Number}}</td><td class="date">{{.Doc.Reviewed.Text}}</td><td class="date">{{.ReviewDue.Text}}</td><td>{{if .Open.ID}}{{badge "info" "New version in work"}}{{else if .ReviewLate}}{{badge "bad" "Overdue"}}{{else if le .ReviewDue $.D.Soon}}{{badge "warn" "Soon"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No document in force has a periodic review.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

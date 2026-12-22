@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Document types</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/types/new">Add type</a></div>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Prefix</th><th>Name</th><th>Next number</th><th>Signatures after the author</th><th>Periodic review</th><th>Time to read</th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{if can $ "supervisor"}}<a href="/types/{{.ID}}/edit">{{.Prefix}}</a>{{else}}{{.Prefix}}{{end}}{{if not .Active}} {{badge "muted" "Not for new documents"}}{{end}}</td><td>{{.Name}}</td><td>{{printf "%s-%03d" .Prefix .Next}}</td><td>{{.Reviewers}} content, {{.Approvers}} quality</td><td>{{if .ReviewMonths}}{{.ReviewMonths}} months{{else}}none{{end}}</td><td>{{.ReadDays}} days</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No document types yet, such as SOP for procedures or FRM for forms.</td></tr>{{end}}</tbody></table></div>
+{{end}}

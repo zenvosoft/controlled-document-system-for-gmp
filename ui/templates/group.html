@@ -1,0 +1,14 @@
+{{define "content"}}
+{{$g := .D.Group}}
+<div class="page-head"><h1>{{$g.Name}}</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button ghost" href="/groups/{{$g.ID}}/edit">Rename</a></div>{{end}}</div>
+{{if can $ "supervisor"}}<section class="card">{{if .D.Users}}<form method="post" action="/groups/{{$g.ID}}/members" class="inline">{{csrf .}}{{choose .D.F "username" "User" .D.Users "required"}}<button type="submit">Add reader</button></form>{{else}}<p>All users are in this group.</p>{{end}}</section>{{end}}
+<h2>People</h2>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Since</th><th class="num">Open readings</th><th class="num">Overdue</th><th></th></tr></thead>
+<tbody>{{range .D.Members}}<tr><td>{{.Name}} <span class="hint">{{.Member.Username}}</span>{{if not .Active}} {{badge "muted" "Account closed"}}{{end}}</td><td class="date">{{.Member.Since.Text}}</td><td class="num">{{.Open}}</td><td class="num">{{if .Late}}{{badge "bad" (printf "%d" .Late)}}{{else}}0{{end}}</td><td>{{if can $ "supervisor"}}<form method="post" action="/members/{{.Member.ID}}/remove">{{csrf $}}<button type="submit" class="ghost">Remove</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">Nobody is in this group.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Open readings count all documents of the person, not only those of this group.</p>
+<h2>Documents</h2>
+<div class="table-wrap"><table><tbody>{{range .D.Documents}}<tr><td><a href="/documents/{{.Doc.ID}}">{{.Doc.Number}}</a> {{.Version.Title}}</td><td>{{template "state" .State}}</td></tr>
+{{else}}<tr><td class="empty">This group receives no documents. Add it on the page of a document.</td></tr>{{end}}</tbody></table></div>
+{{template "history" .D.History}}
+{{end}}
